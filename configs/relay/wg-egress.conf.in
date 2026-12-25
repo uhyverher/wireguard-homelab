@@ -1,0 +1,14 @@
+# Relay | /etc/wireguard/wg-egress.conf | private after rendering
+[Interface]
+PrivateKey = @EGRESS_PRIVATE@
+Address = @EGRESS_RELAY@/32
+MTU = 1380
+Table = off
+PostUp = sysctl -qw net.ipv4.conf.%i.rp_filter=2
+PostUp = ip -4 route replace default dev %i metric 100 table 177
+
+[Peer]
+PublicKey = @VPS_EGRESS_PUBLIC@
+Endpoint = @VPS_IP@:51821
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25

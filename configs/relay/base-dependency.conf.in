@@ -1,0 +1,3 @@
+[Unit]
+Requires=homelab-relay.service
+After=homelab-relay.service

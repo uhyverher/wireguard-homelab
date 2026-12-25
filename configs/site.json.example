@@ -1,0 +1,11 @@
+{
+  "GATEWAY_LAN": "172.22.64.36",
+  "GUEST_NIC": "vmbr1",
+  "RELAY_LAN": "172.22.64.84",
+  "RELAY_NIC": "wlan0",
+  "VPS_IP": "198.51.100.46",
+  "WAN": "ens3",
+  "GUEST_NET": "10.86.10.0/24",
+  "TRANSIT_NET": "10.86.20.0/30",
+  "EGRESS_NET": "10.86.30.0/30"
+}

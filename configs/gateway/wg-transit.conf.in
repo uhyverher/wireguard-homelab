@@ -1,0 +1,14 @@
+# Gateway | /etc/wireguard/wg-transit.conf | private after rendering
+[Interface]
+PrivateKey = @TRANSIT_PRIVATE@
+Address = @TRANSIT_GATEWAY@/30
+MTU = 1380
+Table = off
+PostUp = sysctl -qw net.ipv4.conf.%i.rp_filter=2
+PostUp = ip -4 route replace default via @TRANSIT_RELAY@ dev %i onlink metric 100 table 177
+
+[Peer]
+PublicKey = @RELAY_TRANSIT_PUBLIC@
+Endpoint = @RELAY_LAN@:51822
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25

@@ -1,0 +1,15 @@
+# Proxmox reference excerpt only. Retain the host's real interfaces and management route.
+auto vmbr0
+iface vmbr0 inet static
+    address 172.22.64.36/24
+    gateway 172.22.64.254
+    bridge-ports nic0
+    bridge-stp off
+    bridge-fd 0
+
+auto vmbr1
+iface vmbr1 inet static
+    address 10.86.10.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0

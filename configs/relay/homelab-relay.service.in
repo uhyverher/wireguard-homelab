@@ -1,0 +1,18 @@
+[Unit]
+Description=Homelab relay forwarding policy
+After=network.target systemd-sysctl.service nftables.service
+Before=wg-quick@wg-transit.service wg-quick@wg-egress.service
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/sbin/sysctl -w net.ipv4.ip_forward=0
+ExecStart=/usr/sbin/nft -f /etc/homelab/relay-firewall.nft
+ExecStart=/usr/sbin/ip -4 route replace unreachable default metric 32767 table 177
+ExecStart=-/usr/sbin/ip -4 rule del pref 1002 from @GUEST_NET@ iif wg-transit lookup 177
+ExecStart=/usr/sbin/ip -4 rule add pref 1002 from @GUEST_NET@ iif wg-transit lookup 177
+ExecStart=/usr/sbin/sysctl -w net.ipv4.ip_forward=1
+ExecStop=/usr/sbin/sysctl -w net.ipv4.ip_forward=0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

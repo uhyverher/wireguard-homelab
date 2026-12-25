@@ -1,0 +1,15 @@
+# OpenSSH client example. Set both hostnames, usernames and local key paths.
+# Use the gateway's Tailscale address, MagicDNS name or trusted management IP.
+Host lab-gateway
+    HostName gateway-demo
+    User admin
+    IdentityFile ~/.ssh/lab_gateway_ed25519
+    IdentitiesOnly yes
+    ForwardAgent no
+
+# Take the guest address from its current DHCP lease.
+Host lab-guest
+    HostName 10.86.10.87
+    User guestuser
+    ProxyJump lab-gateway
+    ForwardAgent no

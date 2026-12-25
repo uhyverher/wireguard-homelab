@@ -1,0 +1,6 @@
+# Gateway | /etc/systemd/networkd.conf.d/10-homelab.conf
+# systemd-networkd otherwise deletes policy rules and routes it did not create.
+# No effect on hosts that use ifupdown or NetworkManager.
+[Network]
+ManageForeignRoutes=no
+ManageForeignRoutingPolicyRules=no

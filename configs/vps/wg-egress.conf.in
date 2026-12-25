@@ -1,0 +1,12 @@
+# VPS | /etc/wireguard/wg-egress.conf | public IPv4 must be assigned to WAN
+[Interface]
+PrivateKey = @EGRESS_PRIVATE@
+Address = @EGRESS_VPS@/30
+ListenPort = 51821
+MTU = 1380
+PostUp = iptables -w -t nat -C POSTROUTING -s @GUEST_NET@ -o @WAN@ -j SNAT --to-source @VPS_IP@ || iptables -w -t nat -A POSTROUTING -s @GUEST_NET@ -o @WAN@ -j SNAT --to-source @VPS_IP@
+PostDown = iptables -w -t nat -D POSTROUTING -s @GUEST_NET@ -o @WAN@ -j SNAT --to-source @VPS_IP@ || true
+
+[Peer]
+PublicKey = @RELAY_EGRESS_PUBLIC@
+AllowedIPs = @EGRESS_RELAY@/32, @GUEST_NET@

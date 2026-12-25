@@ -1,0 +1,2 @@
+# VPS | /etc/sysctl.d/90-homelab-egress.conf
+net.ipv4.ip_forward = 1

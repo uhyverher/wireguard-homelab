@@ -1,0 +1,29 @@
+# Relay | /etc/homelab/relay-firewall.nft | dedicated router, all other forwarding denied
+# Declare, delete, define. This also works before nftables 1.0.7 added "destroy".
+table inet homelab_relay {}
+delete table inet homelab_relay
+table inet homelab_relay {
+    chain forward {
+        type filter hook forward priority -50; policy drop;
+        iifname "wg-transit" ip daddr { 0.0.0.0/8, 10.0.0.0/8, @VPS_IP@, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } counter drop
+        iifname "wg-transit" oifname "wg-egress" ip saddr @GUEST_NET@ counter accept
+        iifname "wg-egress" oifname "wg-transit" ip daddr @GUEST_NET@ ct state established,related counter accept
+    }
+
+    chain clamp_mss {
+        type filter hook forward priority mangle; policy accept;
+        iifname "wg-transit" oifname "wg-egress" tcp flags & (syn | rst) == syn tcp option maxseg size > 1340 counter tcp option maxseg size set 1340
+        iifname "wg-egress" oifname "wg-transit" tcp flags & (syn | rst) == syn tcp option maxseg size > 1340 counter tcp option maxseg size set 1340
+    }
+
+    chain input {
+        type filter hook input priority -50; policy accept;
+        iifname "@RELAY_NIC@" ip saddr @GATEWAY_LAN@ ip daddr @RELAY_LAN@ udp dport 51822 counter accept
+        udp dport 51822 counter drop
+        iifname "wg-transit" ct state established,related counter accept
+        iifname "wg-transit" ip saddr @TRANSIT_GATEWAY@ icmp type echo-request counter accept
+        iifname "wg-transit" counter drop
+        iifname "wg-egress" ct state established,related counter accept
+        iifname "wg-egress" counter drop
+    }
+}

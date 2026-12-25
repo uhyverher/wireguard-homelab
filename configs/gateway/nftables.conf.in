@@ -1,0 +1,7 @@
+# Gateway | /etc/systemd/system/nftables.service.d/10-homelab.conf
+# The stock /etc/nftables.conf flushes every table, including the project one.
+# Load the project policy again after nftables.service starts, reloads or stops.
+[Service]
+ExecStartPost=-/usr/sbin/nft -f /etc/homelab/gateway-firewall.nft
+ExecReload=-/usr/sbin/nft -f /etc/homelab/gateway-firewall.nft
+ExecStopPost=-/usr/sbin/nft -f /etc/homelab/gateway-firewall.nft

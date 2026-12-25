@@ -1,0 +1,27 @@
+# Gateway | /etc/homelab/gateway-firewall.nft | replaces this project table only
+# Declare, delete, define. This also works before nftables 1.0.7 added "destroy".
+table inet homelab_gateway {}
+delete table inet homelab_gateway
+table inet homelab_gateway {
+    chain forward {
+        type filter hook forward priority -50; policy accept;
+        iifname "@GUEST_NIC@" ip daddr { 0.0.0.0/8, 10.0.0.0/8, @VPS_IP@, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } counter drop
+        iifname "@GUEST_NIC@" oifname "wg-transit" ip saddr @GUEST_FIRST@-@GUEST_LAST@ counter accept
+        iifname "wg-transit" oifname "@GUEST_NIC@" ip daddr @GUEST_FIRST@-@GUEST_LAST@ ct state established,related counter accept
+        iifname "@GUEST_NIC@" oifname != "@GUEST_NIC@" counter drop
+        oifname "@GUEST_NIC@" iifname != "@GUEST_NIC@" counter drop
+        iifname "wg-transit" counter drop
+        oifname "wg-transit" counter drop
+        iifname "tailscale0" counter drop
+        oifname "tailscale0" counter drop
+    }
+
+    chain input {
+        type filter hook input priority -50; policy accept;
+        iifname "@GUEST_NIC@" ip protocol udp udp sport 68 udp dport 67 counter accept
+        iifname "@GUEST_NIC@" ct state established,related counter accept
+        iifname "@GUEST_NIC@" counter drop
+        iifname "wg-transit" ct state established,related counter accept
+        iifname "wg-transit" counter drop
+    }
+}

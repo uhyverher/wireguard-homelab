@@ -1,0 +1,13 @@
+# Gateway | /etc/homelab/dhcp.conf | DHCP only
+port=0
+interface=@GUEST_NIC@
+bind-interfaces
+dhcp-authoritative
+dhcp-range=@DHCP_FIRST@,@DHCP_LAST@,255.255.255.0,12h
+dhcp-option=3,@GUEST_GATEWAY@
+dhcp-option=6,1.1.1.1,1.0.0.1
+dhcp-option=26,1380
+dhcp-leasefile=/var/lib/homelab-dhcp/dnsmasq.leases
+user=nobody
+group=nogroup
+log-dhcp

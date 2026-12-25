@@ -1,0 +1,16 @@
+[Unit]
+Description=DHCP on the private guest network
+Requires=homelab-gateway.service
+After=homelab-gateway.service
+Before=pve-guests.service
+
+[Service]
+Type=simple
+ExecStartPre=/usr/bin/install -d -o nobody -g nogroup -m 0750 /var/lib/homelab-dhcp
+ExecStartPre=/usr/sbin/dnsmasq --test --conf-file=/etc/homelab/dhcp.conf
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/homelab/dhcp.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

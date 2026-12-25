@@ -1,0 +1,27 @@
+# Keep site data and live configurations out of source control.
+.env*
+!.env.example
+*.key
+*.pub
+*.pem
+*.p12
+*.conf
+*.local
+*.pcap*
+*.cap
+*.log
+*.leases
+*.bak
+*.swp
+*~
+site.json
+id_*
+*_ed25519
+secrets/
+private/
+rendered/
+stage/
+staged-*/
+evidence/
+__pycache__/
+.DS_Store

@@ -1,0 +1,12 @@
+# Relay | /etc/wireguard/wg-transit.conf | private after rendering
+[Interface]
+PrivateKey = @TRANSIT_PRIVATE@
+Address = @TRANSIT_RELAY@/30
+ListenPort = 51822
+MTU = 1380
+Table = off
+PostUp = ip -4 route replace @GUEST_NET@ dev %i
+
+[Peer]
+PublicKey = @GATEWAY_TRANSIT_PUBLIC@
+AllowedIPs = @TRANSIT_GATEWAY@/32, @GUEST_NET@

@@ -1,0 +1,2 @@
+# Forward only after the base unit loads the policy.
+net.ipv4.ip_forward = 0
